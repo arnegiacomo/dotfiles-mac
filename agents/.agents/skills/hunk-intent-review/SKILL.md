@@ -1,6 +1,6 @@
 ---
 name: hunk-intent-review
-description: Run a Hunk review of uncommitted changes across one or more repos - open a session per repo, annotate each change with intent notes, then collect and address the user's review comments. Use when the user asks to review changes in Hunk, set up review tabs, or says they have reviewed.
+description: Run a Hunk review of uncommitted changes across one or more repos - open a session per repo, annotate each change with intent notes, then collect and address the user's review comments. Use only when the user names Hunk for the review.
 ---
 
 # Hunk intent review
@@ -9,7 +9,7 @@ You prepare a review the user does in Hunk: one live session per repo, every mea
 
 ## 1. Scope
 
-List the repos to review and the diff each one shows. Default: every repo touched in this conversation, working tree (`hunk diff`, untracked files included). Name the repos and any files to skip (the user's own scratch files) back to the user in one line.
+List the repos to review and the diff each one shows, following "Scope" in [INTENT.md](../human-review/INTENT.md). The default diff command is `hunk diff`.
 
 Done when every repo has a diff command and each diff is non-empty (`git status --short`).
 
@@ -23,15 +23,12 @@ Done when `hunk session list` shows one session per repo.
 
 ## 3. Annotate intent
 
-For each session, read the structure with `hunk session review --repo <path> --json`, then the patch per file with `--include-patch`. Write the notes as one `hunk session comment apply --repo <path> --stdin` batch per repo, author `agent`. With several repos and subagents available, give each repo its own subagent and pass it the context only you hold (spec, decisions made in this conversation, rejected alternatives).
+For each session, read the structure with `hunk session review --repo <path> --json`, then the patch per file with `--include-patch`. Write the notes as one `hunk session comment apply --repo <path> --stdin` batch per repo, author `agent`.
 
-An **intent** note says why the change exists: the requirement, decision or constraint behind it, and what would break without it. The code already says what it does, so the note never narrates it.
+[INTENT.md](../human-review/INTENT.md) defines what an **intent** note says and which changes get one. In Hunk:
 
-- One orientation note on the first hunk of each repo: the task, in one or two sentences.
-- One note per non-trivial hunk or tight group of hunks. Anchor it on the first changed line (`newLine`).
-- Mark decisions the user should weigh with `Decision:` at the start, and deviations from the spec with `Deviates:`.
+- Anchor each note on the first changed line (`newLine`).
 - Summaries are one sentence; put supporting detail in `rationale`, two sentences at most.
-- Imports, formatting, generated files and pure renames get no note.
 
 Done when every non-trivial hunk is covered by a note (its own or its group's) and `hunk session comment list --repo <path> --json` returns the expected count.
 
