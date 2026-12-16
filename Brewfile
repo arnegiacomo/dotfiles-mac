@@ -59,6 +59,7 @@ cask "visual-studio-code"
 cask "zed"
 
 # VS Code extensions
+vscode "aaron-bond.better-comments"
 vscode "cweijan.vscode-database-client2"
 vscode "dbaeumer.vscode-eslint"
 vscode "github.vscode-github-actions"
